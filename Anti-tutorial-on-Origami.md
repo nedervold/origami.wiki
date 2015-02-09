@@ -4,7 +4,9 @@ Origami has to do with data transformation; my task for this anti-tutorial will 
 
 # Set-up
 
-The first step is to set up a Cabal project.  We add `origami` and `language-java` to the `Build-Depends:` section of the Cabal file.  I run `cabal install --dependencies-only`.
+## Setting up the Cabal project
+
+The first step is to set up a Cabal project.  We add `language-java` and `origami` to the `Build-Depends:` section of the Cabal file.  I prefer to run in a sandbox, so I run `cabal sandbox init`.  I then run `cabal install --dependencies-only` to download and install the dependencies.
 
 I create two files, `Main.hs` and `JavaFold.hs`.  `Main.hs` contains only
 
@@ -28,7 +30,7 @@ I create two files, `Main.hs` and `JavaFold.hs`.  `Main.hs` contains only
 
 I run `cabal build` and am told that no constructors are used and that the resulting fold would be empty.  True enough.
 
-# Discovering the fold family
+## Discovering the fold family
 
 Looking at the Haddocks for `Language.Java.Syntax`, I see that the top-level construct (and what the parser reads) is `CompilationUnit`, so it will be our root datatype.  I change the line to `$(buildFolds [''CompilationUnit] [] [])`.  Now let's see what happens.  
 
@@ -48,7 +50,7 @@ After another attempt at building, I'm warned about `Int#` again because `Int` i
 
 I try to build one last time and finally it succeeds!
 
-# Simplifying the fold family
+## Simplifying the fold family
 
 I now have a viable fold family for Java syntax trees and have a ton of code in `JavaFold.hs` generated.  I run `cabal haddock` and look at the resulting documentation.
 
@@ -81,7 +83,9 @@ yields a (slightly) simpler `Fold`:
                 mkArrayCreateInit :: (type -> Int -> arrayInit -> exp),
                 ⁞
 
-# Writing the filter
+# Filtering
+
+## Writing the filter framework
 
 Now that we've got the Origami framework set up, we write the framework for the filter.  We modify `Main.hs` to
 
@@ -109,5 +113,7 @@ with no change in the output, since folding over the `idFold` just replaces all 
 
     xform :: Fold Annotation ArrayIndex ArrayInit Block BlockStmt Catch ClassBody ClassDecl ClassType CompilationUnit ConstructorBody Decl ElementValue EnumBody EnumConstant Exp ExplConstrInv FieldAccess ForInit FormalParam Ident ImportDecl InterfaceBody InterfaceDecl Lhs Literal MemberDecl MethodBody MethodInvocation Modifier Name PackageDecl RefType Stmt SwitchBlock SwitchLabel Type TypeArgument TypeDecl TypeParam VarDecl VarDeclId VarInit WildcardBound
     xform = idFold
+
+## Thinking about how to filter
 
 *MORE TO DO*
